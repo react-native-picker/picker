@@ -51,6 +51,9 @@ public class RNCAndroidDialogPickerManagerDelegate<T extends View, U extends Bas
       case "numberOfLines":
         mViewManager.setNumberOfLines(view, value == null ? 0 : ((Double) value).intValue());
         break;
+      case "allowFontScaling":
+        mViewManager.setAllowFontScaling(view, value == null ? true : (boolean) value);
+        break;
       default:
         super.setProperty(view, propName, value);
     }

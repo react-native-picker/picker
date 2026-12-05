@@ -9,6 +9,7 @@ package com.reactnativecommunity.picker;
 
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -102,6 +103,7 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
     if (numberOfLines > 0) {
       adapter.setNumberOfLines(numberOfLines);
     }
+    adapter.setAllowFontScaling(props.getBoolean("allowFontScaling"));
 
     int selectedPosition = props.getInt("selected");
     int elementHeight;
@@ -194,6 +196,19 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
     }
   }
 
+  @ReactProp(name = ViewProps.ALLOW_FONT_SCALING, defaultBoolean = true)
+  public void setAllowFontScaling(ReactPicker view, boolean allowFontScaling) {
+    ReactPickerAdapter adapter = (ReactPickerAdapter) view.getAdapter();
+    if (adapter == null) {
+      adapter = new ReactPickerAdapter(view.getContext(), EMPTY_ARRAY);
+      adapter.setPrimaryTextColor(view.getPrimaryColor());
+      adapter.setAllowFontScaling(allowFontScaling);
+      view.setAdapter(adapter);
+    } else {
+      adapter.setAllowFontScaling(allowFontScaling);
+    }
+  }
+
   @Override
   protected void onAfterUpdateTransaction(ReactPicker view) {
     super.onAfterUpdateTransaction(view);
@@ -281,8 +296,10 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
   }
 
   private static class ReactPickerAdapter extends BaseAdapter {
-    private final LayoutInflater mInflater;
+    private final Context mContext;
+    private LayoutInflater mInflater;
     private int mNumberOfLines = 1;
+    private boolean mAllowFontScaling = true;
     private @Nullable Integer mPrimaryTextColor;
     private @Nullable ReadableArray mItems;
 
@@ -290,8 +307,30 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
       super();
 
       mItems = items;
-      mInflater = (LayoutInflater) Assertions.assertNotNull(
+      mContext = context;
+      mInflater = getLayoutInflater(context);
+    }
+
+    private static LayoutInflater getLayoutInflater(Context context) {
+      return (LayoutInflater) Assertions.assertNotNull(
           context.getSystemService(Context.LAYOUT_INFLATER_SERVICE));
+    }
+
+    /**
+     * Returns a context that resolves sp dimensions as if the system font scale were 1, so that
+     * text in the views inflated from it ignores the user's font size setting. This covers both
+     * the theme's default text size and sizes set later with {@link TextView#setTextSize(float)}.
+     */
+    private static Context createUnscaledContext(Context context) {
+      // Only override the font scale. The other fields are left undefined, so they keep following
+      // the context's configuration (dark mode, locale, ...).
+      Configuration overrideConfiguration = new Configuration();
+      overrideConfiguration.fontScale = 1f;
+      Context unscaledContext = context.createConfigurationContext(overrideConfiguration);
+      // The new context doesn't inherit the theme, which styles the items through
+      // ?android:attr/spinnerItemStyle and ?android:attr/spinnerDropDownItemStyle.
+      unscaledContext.getTheme().setTo(context.getTheme());
+      return unscaledContext;
     }
 
     public void setItems(@Nullable ReadableArray items) {
@@ -335,7 +374,9 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
         style = item.getMap("style");
       }
 
-      if (convertView == null) {
+      // A view inflated before allowFontScaling changed has the wrong text size, so only reuse
+      // views that were inflated by the current inflater.
+      if (convertView == null || convertView.getContext() != mInflater.getContext()) {
         int layoutResId = isDropdown
               ? R.layout.simple_spinner_dropdown_item
               : R.layout.simple_spinner_item;
@@ -417,6 +458,15 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
 
     public void setNumberOfLines(int numberOfLines) {
       mNumberOfLines = numberOfLines;
+      notifyDataSetChanged();
+    }
+
+    public void setAllowFontScaling(boolean allowFontScaling) {
+      if (allowFontScaling == mAllowFontScaling) {
+        return;
+      }
+      mAllowFontScaling = allowFontScaling;
+      mInflater = getLayoutInflater(allowFontScaling ? mContext : createUnscaledContext(mContext));
       notifyDataSetChanged();
     }
   }
