@@ -132,7 +132,11 @@ declare class Picker<T> extends React.Component<PickerProps<T>, {}> {
    */
   static readonly MODE_DROPDOWN: 'dropdown';
 
-  static Item: React.ComponentType<PickerItemProps<T>>;
+  /**
+   * A static member can't use the picker's type parameter `T`, so an item's
+   * `value` isn't checked against it. `selectedValue` and `onValueChange` are.
+   */
+  static Item: React.ComponentType<PickerItemProps<any>>;
 
   /**
    * @platform android
