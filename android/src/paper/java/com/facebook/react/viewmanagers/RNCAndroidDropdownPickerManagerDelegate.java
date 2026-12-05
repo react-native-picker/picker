@@ -51,6 +51,9 @@ public class RNCAndroidDropdownPickerManagerDelegate<T extends View, U extends B
       case "numberOfLines":
         mViewManager.setNumberOfLines(view, value == null ? 0 : ((Double) value).intValue());
         break;
+      case "allowFontScaling":
+        mViewManager.setAllowFontScaling(view, value == null ? true : (boolean) value);
+        break;
       default:
         super.setProperty(view, propName, value);
     }

@@ -156,6 +156,28 @@ function CustomDropdownArrowColorPickerExample() {
   );
 }
 
+function FontScalingPickerExample() {
+  const [value, setValue] = React.useState('key1');
+  return (
+    <View>
+      <Text>Follows the system font size:</Text>
+      <Picker selectedValue={value} onValueChange={(v) => setValue(v)}>
+        <Item label="hello" value="key0" />
+        <Item label="world" value="key1" />
+      </Picker>
+      <Text>Ignores the system font size:</Text>
+      <Picker
+        selectedValue={value}
+        onValueChange={(v) => setValue(v)}
+        allowFontScaling={false}
+      >
+        <Item label="hello" value="key0" />
+        <Item label="world" value="key1" />
+      </Picker>
+    </View>
+  );
+}
+
 function NoListenerPickerExample() {
   return (
     <View>
@@ -322,5 +344,9 @@ export const examples = [
   {
     title: 'Picker with changed color of arrow',
     render: CustomDropdownArrowColorPickerExample,
+  },
+  {
+    title: 'Picker without font scaling',
+    render: FontScalingPickerExample,
   },
 ];

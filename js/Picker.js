@@ -123,6 +123,13 @@ type PickerProps = $ReadOnly<{|
   numberOfLines?: ?number,
 
   /**
+   * Specifies whether the item labels should scale to respect the system font size
+   * (the Font size accessibility setting). Default is true.
+   * @platform android
+   */
+  allowFontScaling?: ?boolean,
+
+  /**
    * The string used for the accessibility label. Will be read once focused on the picker but not on change.
    */
   accessibilityLabel?: ?string,
