@@ -16,6 +16,17 @@ export function NumericPicker(): React.JSX.Element {
   );
 }
 
+export function PlaceholderPicker(): React.JSX.Element {
+  const [value, setValue] = React.useState<string | null>(null);
+  return (
+    <Picker<string | null> selectedValue={value} onValueChange={setValue}>
+      {/* Item values aren't limited to `ItemValue`, e.g. `null` here. */}
+      <Picker.Item label="Choose one" value={null} />
+      <Picker.Item label="A" value="a" />
+    </Picker>
+  );
+}
+
 export function IOSPicker(): React.JSX.Element {
   return (
     <PickerIOS selectedValue="a">
