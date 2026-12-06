@@ -297,9 +297,11 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
 
   private static class ReactPickerAdapter extends BaseAdapter {
     private final Context mContext;
-    private LayoutInflater mInflater;
+    private final LayoutInflater mInflater;
     private int mNumberOfLines = 1;
     private boolean mAllowFontScaling = true;
+    private @Nullable LayoutInflater mUnscaledInflater;
+    private @Nullable Configuration mUnscaledInflaterConfiguration;
     private @Nullable Integer mPrimaryTextColor;
     private @Nullable ReadableArray mItems;
 
@@ -317,14 +319,30 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
     }
 
     /**
-     * Returns a context that resolves sp dimensions as if the system font scale were 1, so that
-     * text in the views inflated from it ignores the user's font size setting. This covers both
-     * the theme's default text size and sizes set later with {@link TextView#setTextSize(float)}.
+     * Returns the inflater for the item views. When font scaling is disabled, it inflates them from
+     * a context that resolves sp dimensions as if the system font scale were 1, so that their text
+     * ignores the user's font size setting. This covers both the theme's default text size and
+     * sizes set later with {@link TextView#setTextSize(float)}.
      */
-    private static Context createUnscaledContext(Context context) {
-      // Only override the font scale. The other fields are left undefined, so they keep following
-      // the context's configuration (dark mode, locale, ...).
-      Configuration overrideConfiguration = new Configuration();
+    private LayoutInflater getItemInflater() {
+      if (mAllowFontScaling) {
+        return mInflater;
+      }
+      Configuration configuration = mContext.getResources().getConfiguration();
+      // The unscaled context doesn't follow configuration changes (dark mode, orientation, ...),
+      // so create a new one when the configuration has changed since it was created.
+      if (mUnscaledInflater == null || !configuration.equals(mUnscaledInflaterConfiguration)) {
+        mUnscaledInflaterConfiguration = new Configuration(configuration);
+        mUnscaledInflater = getLayoutInflater(createUnscaledContext(mContext, configuration));
+      }
+      return mUnscaledInflater;
+    }
+
+    private static Context createUnscaledContext(Context context, Configuration configuration) {
+      // Override the whole configuration, not only the font scale. The new context is created
+      // from the base context, so the fields left undefined would come from its configuration,
+      // dropping the overrides applied by the wrappers around it (locale, dark mode, density, ...).
+      Configuration overrideConfiguration = new Configuration(configuration);
       overrideConfiguration.fontScale = 1f;
       Context unscaledContext = context.createConfigurationContext(overrideConfiguration);
       // The new context doesn't inherit the theme, which styles the items through
@@ -374,13 +392,14 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
         style = item.getMap("style");
       }
 
-      // A view inflated before allowFontScaling changed has the wrong text size, so only reuse
-      // views that were inflated by the current inflater.
-      if (convertView == null || convertView.getContext() != mInflater.getContext()) {
+      // A view inflated before allowFontScaling or the configuration changed may have the wrong
+      // text size, so only reuse views that were inflated by the current inflater.
+      LayoutInflater inflater = getItemInflater();
+      if (convertView == null || convertView.getContext() != inflater.getContext()) {
         int layoutResId = isDropdown
               ? R.layout.simple_spinner_dropdown_item
               : R.layout.simple_spinner_item;
-        convertView = mInflater.inflate(layoutResId, parent, false);
+        convertView = inflater.inflate(layoutResId, parent, false);
       }
 
       if (item.hasKey("enabled")) {
@@ -466,7 +485,6 @@ public abstract class ReactPickerManager extends BaseViewManager<ReactPicker, Re
         return;
       }
       mAllowFontScaling = allowFontScaling;
-      mInflater = getLayoutInflater(allowFontScaling ? mContext : createUnscaledContext(mContext));
       notifyDataSetChanged();
     }
   }

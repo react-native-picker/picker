@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Text, View, StyleSheet, Button} from 'react-native';
+import {Text, View, StyleSheet, Button, Platform} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 
 const Item: any = Picker.Item;
@@ -345,8 +345,13 @@ export const examples = [
     title: 'Picker with changed color of arrow',
     render: CustomDropdownArrowColorPickerExample,
   },
-  {
-    title: 'Picker without font scaling',
-    render: FontScalingPickerExample,
-  },
+  // Item labels only follow the system font size on Android.
+  ...(Platform.OS === 'android'
+    ? [
+        {
+          title: 'Picker without font scaling',
+          render: FontScalingPickerExample,
+        },
+      ]
+    : []),
 ];
