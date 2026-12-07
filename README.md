@@ -190,6 +190,7 @@ return <Picker
 - [`mode`](#mode)
 - [`prompt`](#prompt)
 - [`itemStyle`](#itemstyle)
+- [`allowFontScaling`](#allowfontscaling)
 - [`selectionColor`](#selectionColor)
 
 ---
@@ -308,6 +309,16 @@ such that the total number of lines does not exceed this number. Default is '1'
 | Type    | Required | Platform |
 | ------- | -------- | -------- |
 | number  | No       | Android, iOS  |
+
+### `allowFontScaling`
+
+On Android, specifies whether the item labels should scale to respect the system font size (the Font size accessibility setting). When `false`, the labels ignore that setting, including labels sized with the `fontSize` style of `Picker.Item`. Default is `true`.
+
+The item labels on iOS don't scale with the system font size.
+
+| Type | Required | Platform |
+| ---- | -------- | -------- |
+| bool | No       | Android  |
 
 ### `onBlur`
 
