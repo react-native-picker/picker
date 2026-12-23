@@ -42,6 +42,7 @@ const Picker: React.ComponentType<{
   ref?: React.RefSetter<mixed>,
 }> = forwardRef<PickerProps, $FlowFixMe>((props, forwardedRef) => {
   const {
+    children,
     enabled,
     onValueChange,
     selectedValue,
@@ -56,10 +57,17 @@ const Picker: React.ComponentType<{
     (e: Object) => {
       const {selectedIndex, value} = e.target;
       if (onValueChange) {
-        onValueChange(value, selectedIndex);
+        // The DOM value is always a string, so report the item's own value.
+        // Options nested in a fragment or another component don't line up with
+        // `children`; keep the DOM value then.
+        const items = React.Children.toArray<$FlowFixMe>(children);
+        const itemValue = items.every((item) => item.type === PickerItem)
+          ? items[selectedIndex]?.props.value
+          : undefined;
+        onValueChange(itemValue ?? value, selectedIndex);
       }
     },
-    [onValueChange],
+    [onValueChange, children],
   );
 
   return (
@@ -68,8 +76,9 @@ const Picker: React.ComponentType<{
       onChange={handleChange}
       ref={forwardedRef}
       value={selectedValue}
-      {...other}
-    />
+      {...other}>
+      {children}
+    </Select>
   );
 });
 
