@@ -23,6 +23,7 @@ public interface RNCAndroidDropdownPickerManagerInterface<T extends View> {
   void setDropdownIconColor(T view, int value);
   void setDropdownIconRippleColor(T view, int value);
   void setNumberOfLines(T view, int value);
+  void setAllowFontScaling(T view, boolean value);
   void focus(T view);
   void blur(T view);
   void setNativeSelected(T view, int selected);

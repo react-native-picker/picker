@@ -24,6 +24,11 @@ type PickerProps = {
    * Not used for Web.
    */
   dropdownIconColor?: string,
+  /**
+   * allowFontScaling
+   * Not used for Web.
+   */
+  allowFontScaling?: boolean,
   /* compat */
   itemStyle?: GenericStyleProp<TextStyle>,
   mode?: string,
@@ -49,6 +54,7 @@ const Picker: React.ComponentType<{
     mode,
     prompt,
     dropdownIconColor,
+    allowFontScaling,
     ...other
   } = props;
 

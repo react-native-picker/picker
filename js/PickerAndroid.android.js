@@ -41,6 +41,7 @@ type PickerAndroidProps = $ReadOnly<{|
   testID?: string,
   dropdownIconColor?: string,
   numberOfLines?: ?number,
+  allowFontScaling?: ?boolean,
 |}>;
 
 type PickerRef = React.ElementRef<
@@ -232,6 +233,7 @@ function PickerAndroid(props: PickerAndroidProps, ref: PickerRef): React.Node {
     dropdownIconRippleColor: processColor(props.dropdownIconRippleColor),
     testID: props.testID,
     numberOfLines: props.numberOfLines,
+    allowFontScaling: props.allowFontScaling,
   };
 
   return <Picker ref={pickerRef} {...rootProps} />;

@@ -18,6 +18,7 @@ import type {
   BubblingEventHandler,
   Int32,
   Double,
+  WithDefault,
 } from 'react-native/Libraries/Types/CodegenTypes';
 
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
@@ -54,6 +55,7 @@ type NativeProps = $ReadOnly<{|
   dropdownIconColor?: Int32,
   dropdownIconRippleColor?: Int32,
   numberOfLines?: ?Int32,
+  allowFontScaling?: WithDefault<boolean, true>,
   onSelect?: BubblingEventHandler<PickerAndroidChangeEvent, 'topSelect'>,
   onFocus?: BubblingEventHandler<null, 'topFocus'>,
   onBlur?: BubblingEventHandler<null, 'topBlur'>,
