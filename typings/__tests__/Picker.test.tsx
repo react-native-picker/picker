@@ -35,6 +35,17 @@ export function IOSPicker(): React.JSX.Element {
   );
 }
 
+export function ItemContentDescriptionPicker(): React.JSX.Element {
+  return (
+    <Picker>
+      <Picker.Item label="A" value="a" contentDescription="Option A" />
+      <Picker.Item label="B" value="b" />
+      {/* @ts-expect-error: `contentDescription` must be a string */}
+      <Picker.Item label="C" value="c" contentDescription={42} />
+    </Picker>
+  );
+}
+
 export function RejectsUnknownItemProps(): React.JSX.Element {
   return (
     <Picker>

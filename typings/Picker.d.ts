@@ -18,6 +18,11 @@ export interface PickerItemProps<T = ItemValue> {
   fontFamily?: string;
   testID?: string;
   /**
+   * Accessibility description for an individual item.
+   * @platform android
+   */
+  contentDescription?: string;
+  /**
    * Style to apply to individual item labels.
    * Only following values take effect:
    *   - 'color'
