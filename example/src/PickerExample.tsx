@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Text, View, StyleSheet, Button} from 'react-native';
+import {Text, View, StyleSheet, Button, Platform} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 
 const Item: any = Picker.Item;
@@ -149,6 +149,28 @@ function CustomDropdownArrowColorPickerExample() {
   return (
     <View>
       <Picker dropdownIconColor="red" dropdownIconRippleColor="purple">
+        <Item label="hello" value="key0" />
+        <Item label="world" value="key1" />
+      </Picker>
+    </View>
+  );
+}
+
+function FontScalingPickerExample() {
+  const [value, setValue] = React.useState('key1');
+  return (
+    <View>
+      <Text>Follows the system font size:</Text>
+      <Picker selectedValue={value} onValueChange={(v) => setValue(v)}>
+        <Item label="hello" value="key0" />
+        <Item label="world" value="key1" />
+      </Picker>
+      <Text>Ignores the system font size:</Text>
+      <Picker
+        selectedValue={value}
+        onValueChange={(v) => setValue(v)}
+        allowFontScaling={false}
+      >
         <Item label="hello" value="key0" />
         <Item label="world" value="key1" />
       </Picker>
@@ -323,4 +345,13 @@ export const examples = [
     title: 'Picker with changed color of arrow',
     render: CustomDropdownArrowColorPickerExample,
   },
+  // Item labels only follow the system font size on Android.
+  ...(Platform.OS === 'android'
+    ? [
+        {
+          title: 'Picker without font scaling',
+          render: FontScalingPickerExample,
+        },
+      ]
+    : []),
 ];

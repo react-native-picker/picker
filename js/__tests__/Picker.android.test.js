@@ -54,6 +54,23 @@ describe('Picker on Android', () => {
     expect(native.props.accessibilityLabel).toBe('Label for this picker');
   });
 
+  it('passes allowFontScaling to the native picker', () => {
+    expect(
+      render().root.findByType(AndroidDialogPickerNativeComponent).props
+        .allowFontScaling,
+    ).toBeUndefined();
+    expect(
+      render({allowFontScaling: false}).root.findByType(
+        AndroidDialogPickerNativeComponent,
+      ).props.allowFontScaling,
+    ).toBe(false);
+    expect(
+      render({allowFontScaling: false, mode: 'dropdown'}).root.findByType(
+        AndroidDropdownPickerNativeComponent,
+      ).props.allowFontScaling,
+    ).toBe(false);
+  });
+
   it('calls onValueChange with the value and position of the native selection', () => {
     const onValueChange = jest.fn();
     const native = render({onValueChange}).root.findByType(

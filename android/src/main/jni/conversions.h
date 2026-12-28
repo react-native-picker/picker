@@ -47,6 +47,7 @@ inline folly::dynamic dialogToDynamic(
   values["dropdownIconColor"] = props.dropdownIconColor;
   values["dropdownIconRippleColor"] = props.dropdownIconRippleColor;
   values["numberOfLines"] = props.numberOfLines;
+  values["allowFontScaling"] = props.allowFontScaling;
   values["mode"] = "dialog";
 
   return values;
@@ -93,6 +94,7 @@ inline folly::dynamic dropdownToDynamic(
   values["dropdownIconColor"] = props.dropdownIconColor;
   values["dropdownIconRippleColor"] = props.dropdownIconRippleColor;
   values["numberOfLines"] = props.numberOfLines;
+  values["allowFontScaling"] = props.allowFontScaling;
   values["mode"] = "dropdown";
 
   return values;
